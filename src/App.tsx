@@ -2,7 +2,7 @@ import "@radix-ui/themes/styles.css";
 import { ErrorBoundary } from "react-error-boundary";
 import { Theme } from "@radix-ui/themes";
 import {
-  createBrowserRouter,
+  createMemoryRouter,
   Navigate,
   RouterProvider,
   Outlet,
@@ -35,6 +35,7 @@ import CreditsPage from "./components/pages/CreditsPage";
 import WhoWatchedPage from "./components/pages/WhoWatchedPage";
 import WhoAskedPage from "./components/pages/WhoAskedPage";
 import { useEffect } from "react";
+import { setResumePath } from "./lib/story";
 import ActivityCalendarPage from "./components/pages/ActivityCalendarPage";
 import { ErrorScreen } from "./components/ErrorScreen";
 import { LoadingPage } from "./components/pages/LoadingPage";
@@ -61,6 +62,7 @@ function ScrollToTop() {
       top: 0,
       behavior: "auto",
     });
+    setResumePath(pathname);
   }, [pathname]);
 
   return null;
@@ -79,7 +81,14 @@ function RootLayout() {
   );
 }
 
-const router = createBrowserRouter(
+// The slides are routes, but they live in memory: the address bar stays on the app's one
+// URL however the viewer moves around, and an old link to a slide just opens the app.
+const basePath = import.meta.env.BASE_URL;
+if (window.location.pathname !== basePath) {
+  window.history.replaceState(null, "", basePath);
+}
+
+const router = createMemoryRouter(
   [
     {
       element: <RootLayout />,
@@ -199,10 +208,7 @@ const router = createBrowserRouter(
       ],
     },
   ],
-  {
-    // Matches the build's BASE_PATH ("/" unless served under a sub-path).
-    basename: import.meta.env.BASE_URL.replace(/\/$/, "") || "/",
-  }
+  { initialEntries: ["/"] }
 );
 
 function App() {

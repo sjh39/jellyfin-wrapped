@@ -215,9 +215,13 @@ body {
   background: transparent;
   color: var(--fg);
 }
-/* Narrow screens: just the count, and tighter buttons, so the four controls always fit. */
+/* Narrow screens: just the count, and tighter buttons, so the four controls always fit.
+   Screening mode is still in the menu; it's meant for a TV anyway. */
 @media (max-width: 639px) {
   .wp-count span {
+    display: none;
+  }
+  .wp-screening {
     display: none;
   }
   .wp-controls {
@@ -231,9 +235,19 @@ body {
 .wp-label {
   display: none;
 }
-@media (min-width: 640px) {
+@media (min-width: 1024px) {
   .wp-label {
     display: inline;
+  }
+}
+/* The smallest phones (320px): tighter still, so the bar never runs off the edge. */
+@media (max-width: 379px) {
+  .wp-bar {
+    gap: 0.6rem;
+  }
+  .wp-btn {
+    min-width: 2.6rem;
+    padding: 0 0.35rem;
   }
 }
 
@@ -930,4 +944,63 @@ body {
     animation: none !important;
     transition: none !important;
   }
+}
+
+/* ---- share sheet ----------------------------------------------------------------------- */
+
+/* A column, not the menu's grid, so the preview never shrinks under its image. */
+.wp-sheet.wp-share {
+  display: flex;
+  flex-direction: column;
+}
+.wp-share > * {
+  flex: none;
+}
+.wp-seg,
+.wp-share-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+.wp-share-actions .wp-btn {
+  text-decoration: none;
+}
+.wp-btn.wp-primary {
+  background: var(--fg);
+  color: var(--bg);
+}
+.wp-share-preview {
+  display: grid;
+  place-items: center;
+  min-height: 12rem;
+  padding: 1rem;
+  background: rgba(16, 19, 34, 0.08);
+  font-weight: 700;
+  text-align: center;
+}
+.wp-share-preview img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border: 0.22rem solid var(--fg);
+}
+.wp-share-story img {
+  max-height: 52vh;
+}
+.wp-share-square img {
+  max-height: 40vh;
+}
+/* Short phones: a smaller preview keeps the share buttons on screen. */
+@media (max-height: 700px) {
+  .wp-share-story img {
+    max-height: 38vh;
+  }
+  .wp-share-square img {
+    max-height: 30vh;
+  }
+}
+.wp-share-status {
+  margin: 0;
+  min-height: 1.4em;
+  font-weight: 700;
 }

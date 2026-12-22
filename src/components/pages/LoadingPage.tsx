@@ -16,7 +16,7 @@ import { useCalendar } from "../../hooks/queries/useCalendar";
 import { useNewThisYear } from "../../hooks/queries/useNewThisYear";
 import { useMyRatings } from "../../hooks/queries/useMyRatings";
 import PageContainer from "../PageContainer";
-import { setNavDirection } from "@/lib/story";
+import { setNavDirection, takeResumePath } from "@/lib/story";
 
 // Pause on 100% so the bar is seen finishing before the next page opens.
 const FINISH_DELAY_MS = 600;
@@ -63,7 +63,7 @@ export function LoadingPage() {
     if (!allLoaded) return;
     const timer = setTimeout(() => {
       setNavDirection("next");
-      void navigate("/TopTen");
+      void navigate(takeResumePath());
     }, FINISH_DELAY_MS);
     return () => clearTimeout(timer);
   }, [allLoaded, navigate]);

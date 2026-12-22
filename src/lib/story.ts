@@ -111,3 +111,27 @@ export const setScreening = (on: boolean): void => {
     // ignore
   }
 };
+
+// ---- where to pick up after a reload -------------------------------------------------
+// The whole story lives at one address, so a reload starts at sign-in. This remembers
+// the slide the viewer was on so the loading screen can send them back to it.
+const RESUME_KEY = "wrapped_resume";
+
+export const setResumePath = (path: string): void => {
+  if (chapterIndex(path) < 0) return;
+  try {
+    sessionStorage.setItem(RESUME_KEY, path);
+  } catch {
+    // ignore
+  }
+};
+
+export const takeResumePath = (): string => {
+  try {
+    const path = sessionStorage.getItem(RESUME_KEY);
+    if (path && chapterIndex(path) >= 0) return path;
+  } catch {
+    // ignore
+  }
+  return FIRST_CHAPTER;
+};

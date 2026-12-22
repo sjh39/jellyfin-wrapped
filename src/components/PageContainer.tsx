@@ -21,6 +21,7 @@ import {
   setScreening,
 } from "@/lib/story";
 import { ChapterMenu } from "./ChapterMenu";
+import { ShareSheet } from "./ShareSheet";
 import { Icon } from "./wrapped/Icon";
 
 interface PageContainerProps {
@@ -52,6 +53,16 @@ export default function PageContainer({
   const activeTone: Tone = tone ?? chapter?.tone ?? "ink";
 
   const [menuOpen, setMenuOpen] = useState(false);
+  // The slide and page elements to draw, taken when Share is pressed.
+  const [shareTarget, setShareTarget] = useState<{
+    stage: HTMLElement;
+    page: HTMLElement;
+  } | null>(null);
+  const shareOpen = shareTarget !== null;
+  const pageRef = useRef<HTMLDivElement>(null);
+  const shareButtonRef = useRef<HTMLButtonElement>(null);
+  // The credits slide has nothing of the viewer's to show off.
+  const shareable = chapter !== undefined && chapter.path !== "/credits";
   const [screening, setScreeningState] = useState<boolean>(getScreening);
   const stageRef = useRef<HTMLElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
@@ -68,6 +79,17 @@ export default function PageContainer({
   const changeScreening = useCallback((on: boolean) => {
     setScreening(on);
     setScreeningState(on);
+  }, []);
+
+  const openShare = useCallback(() => {
+    const stage = stageRef.current;
+    const page = pageRef.current;
+    if (stage && page) setShareTarget({ stage, page });
+  }, []);
+
+  const closeShare = useCallback(() => {
+    setShareTarget(null);
+    window.requestAnimationFrame(() => shareButtonRef.current?.focus());
   }, []);
 
   const closeMenu = useCallback(() => {
@@ -103,7 +125,7 @@ export default function PageContainer({
         event.altKey
       )
         return;
-      if (menuOpen) return;
+      if (menuOpen || shareOpen) return;
       const target = event.target as HTMLElement | null;
       const typing =
         target !== null &&
@@ -128,18 +150,31 @@ export default function PageContainer({
         go(previous, "previous");
       } else if (event.key === "m" || event.key === "M") {
         setMenuOpen(true);
+      } else if ((event.key === "s" || event.key === "S") && shareable) {
+        openShare();
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [bare, menuOpen, screening, next, previous, go, changeScreening]);
+  }, [
+    bare,
+    menuOpen,
+    shareOpen,
+    shareable,
+    openShare,
+    screening,
+    next,
+    previous,
+    go,
+    changeScreening,
+  ]);
 
   // Screening mode: move on by itself, for a TV or projector with nobody at the remote.
   useEffect(() => {
-    if (bare || !screening || menuOpen || !next) return;
+    if (bare || !screening || menuOpen || shareOpen || !next) return;
     const timer = window.setTimeout(() => go(next, "next"), SCREENING_MS);
     return () => window.clearTimeout(timer);
-  }, [bare, screening, menuOpen, next, go, pathname]);
+  }, [bare, screening, menuOpen, shareOpen, next, go, pathname]);
 
   const onTouchStart = (event: TouchEvent) => {
     const touch = event.touches[0];
@@ -149,7 +184,7 @@ export default function PageContainer({
     const start = touchStart.current;
     touchStart.current = null;
     const touch = event.changedTouches[0];
-    if (!start || !touch || menuOpen) return;
+    if (!start || !touch || menuOpen || shareOpen) return;
     const dx = touch.clientX - start.x;
     const dy = touch.clientY - start.y;
     if (Math.abs(dx) < SWIPE_DISTANCE_PX || Math.abs(dx) < Math.abs(dy) * 2)
@@ -171,6 +206,7 @@ export default function PageContainer({
   const total = CHAPTERS.length;
   return (
     <div
+      ref={pageRef}
       className={`wp-page tone-${activeTone}`}
       onTouchStart={onTouchStart}
       onTouchEnd={onTouchEnd}
@@ -215,6 +251,19 @@ export default function PageContainer({
             <Icon name="menu" />
             <span className="wp-label">Menu</span>
           </button>
+          {shareable && (
+            <button
+              ref={shareButtonRef}
+              type="button"
+              className="wp-btn"
+              aria-haspopup="dialog"
+              aria-label="Share this slide"
+              onClick={openShare}
+            >
+              <Icon name="share" />
+              <span className="wp-label">Share</span>
+            </button>
+          )}
           <button
             type="button"
             className="wp-btn"
@@ -226,7 +275,7 @@ export default function PageContainer({
           </button>
           <button
             type="button"
-            className="wp-btn"
+            className="wp-btn wp-screening"
             aria-pressed={screening}
             aria-label={
               screening ? "Pause screening mode" : "Start screening mode"
@@ -257,6 +306,15 @@ export default function PageContainer({
           )}
         </div>
       </nav>
+
+      {shareTarget && chapter && (
+        <ShareSheet
+          stage={shareTarget.stage}
+          page={shareTarget.page}
+          chapterName={chapter.name}
+          onClose={closeShare}
+        />
+      )}
 
       {menuOpen && (
         <ChapterMenu

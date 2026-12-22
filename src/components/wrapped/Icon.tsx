@@ -8,6 +8,9 @@ const PATHS = {
   close:
     "M5.5 3.5L12 10l6.5-6.5 2 2L14 12l6.5 6.5-2 2L12 14l-6.5 6.5-2-2L10 12 3.5 5.5z",
   restart: "M12 5V1L6 6l6 5V7a5 5 0 11-5 5H5a7 7 0 107-7z",
+  share: "M12 2l5 5h-3.5v7h-3V7H7zM4 12h3v7h10v-7h3v10H4z",
+  save: "M10.5 3h3v9H17l-5 5-5-5h3.5zM4 19h16v3H4z",
+  copy: "M8 2h12v14h-3V5H8zM4 7h11v15H4z",
 } as const;
 
 export type IconName = keyof typeof PATHS;
