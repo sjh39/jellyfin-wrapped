@@ -113,9 +113,13 @@ export const listShows = async (): Promise<
     };
   });
 
+  // Rank by hours watched, so a show of short episodes doesn't outrank one you
+  // spent more time on just by having more of them.
   showInfo.sort(
-    (a: { episodeCount: number }, b: { episodeCount: number }) =>
-      b.episodeCount - a.episodeCount
+    (
+      a: { episodeCount: number; playbackTime: number },
+      b: { episodeCount: number; playbackTime: number }
+    ) => b.playbackTime - a.playbackTime || b.episodeCount - a.episodeCount
   );
 
   return showInfo;

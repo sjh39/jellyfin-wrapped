@@ -2,7 +2,7 @@ import { useTopTen } from "@/hooks/queries/useTopTen";
 import { LoadingSpinner } from "@/components/LoadingSpinner";
 import { ContentImage } from "@/components/ContentImage";
 import { formatWatchTime } from "@/lib/time-helpers";
-import { SimpleItemDto } from "@/lib/queries";
+import { RankedMovie, SimpleItemDto } from "@/lib/queries";
 import PageContainer from "@/components/PageContainer";
 import EmptyState from "@/components/EmptyState";
 import { Slide, Panel } from "@/components/wrapped/Slide";
@@ -31,16 +31,16 @@ export const TopTen = () => {
           {data.movies.length > 0 && (
             <Panel title="Top movies">
               <Rows>
-                {data.movies.map((movie: SimpleItemDto, index: number) => (
+                {data.movies.map((movie: RankedMovie, index: number) => (
                   <Row
-                    key={movie.id}
+                    key={movie.item.id}
                     n={index + 1}
-                    art={<ContentImage item={movie} />}
-                    title={movie.name}
+                    art={<ContentImage item={movie.item} />}
+                    title={movie.item.name}
                     meta={
-                      movie.durationSeconds
-                        ? formatWatchTime(movie.durationSeconds / 60)
-                        : undefined
+                      movie.timesWatched > 1
+                        ? `${movie.timesWatched} times, ${formatWatchTime(movie.secondsWatched / 60)}`
+                        : formatWatchTime(movie.secondsWatched / 60)
                     }
                   />
                 ))}
